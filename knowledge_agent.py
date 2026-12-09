@@ -95,29 +95,49 @@ def retrieve_information(query):
 
     knowledge = load_knowledge()
 
+    # Common words to ignore
+    stop_words = {
+        "is", "the", "a", "an", "what", "who",
+        "where", "when", "why", "how", "for",
+        "of", "in", "on", "and", "or", "to",
+        "it", "this", "that", "are", "was",
+        "were", "do", "does", "did", "with"
+    }
+
+    # Process user query
     query_words = set(
-        re.findall(r"\b\w+\b", query.lower())
+        re.findall(r'\b\w+\b', query.lower())
     )
+
+    # Remove common words
+    query_words = query_words - stop_words
 
     results = []
 
+    # Search in stored knowledge
     for paragraph in knowledge:
 
         paragraph_words = set(
-            re.findall(r"\b\w+\b", paragraph.lower())
+            re.findall(r'\b\w+\b', paragraph.lower())
         )
 
-        score = len(query_words & paragraph_words)
+        # Remove common words
+        paragraph_words = paragraph_words - stop_words
+
+        # Calculate matching words
+        matching_words = query_words.intersection(
+            paragraph_words
+        )
+
+        score = len(matching_words)
 
         if score > 0:
-
             results.append((score, paragraph))
 
-    results.sort(
-        key=lambda item: item[0],
-        reverse=True
-    )
+    # Sort results by relevance
+    results.sort(key=lambda item: item[0], reverse=True)
 
+    # Return matching information
     return [paragraph for score, paragraph in results]
 
 
